@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Kak Gimyung</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            transition: background-color 1s ease;
+        }
+
+        /* --- STAGE 1: MAWAR TUNGGAL --- */
+        .rose-container {
+            text-align: center;
+            cursor: pointer;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .rose-container:hover {
+            transform: scale(1.05);
+        }
+
+        .rose-icon {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        .rose-hint {
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #888;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- STAGE 2: BUKET & SURAT --- */
+        .bouquet-stage {
+            display: none;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .bouquet-box {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .bouquet-icon {
+            font-size: 110px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+        }
+
+        .mini-letter {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fffdf9;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #c1272d;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+            border-radius: 4px;
+            animation: pulse 2s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .mini-letter:hover {
+            transform: translateX(-50%) scale(1.1);
+            background: #fff;
+        }
+
+        /* --- STAGE 3: KOTAK SURAT UTAMA --- */
+        .main-letter-card {
+            display: none;
+            background: #fffdf9;
+            border: 1px solid #eae5d9;
+            border-radius: 12px;
+            padding: 35px 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            text-align: left;
+            width: 90%;
+            max-width: 440px;
+            margin: 20px auto;
+            opacity: 0;
+            transform: scale(0.8) translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 20;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .main-letter-card.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .letter-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #3b3a36;
+            white-space: pre-wrap;
+            margin-bottom: 25px;
+        }
+
+        /* Foto Kenangan Mengarah Langsung ke File GitHub Kamu */
+        .attached-photo {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+        }
+
+        .attached-photo.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- KELOPAK BUNGA --- */
+        .petal {
+            position: fixed;
+            top: -20px;
+            pointer-events: none;
+            z-index: 1;
+            font-size: 20px;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg) translateX(50px); opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 10px rgba(193, 39, 45, 0.2); }
+            50% { box-shadow: 0 4px 20px rgba(193, 39, 45, 0.6); }
+            100% { box-shadow: 0 4px 10px rgba(193, 39, 45, 0.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Player (Lagu Elvis Presley - Piano Version) -->
+    <iframe id="music-player" src="" allow="autoplay" style="display:none;"></iframe>
+
+    <!-- STAGE 1: MAWAR UTAMA -->
+    <div class="rose-container" id="roseStage" onclick="openBouquet()">
+        <span class="rose-icon">🌹</span>
+        <div class="rose-hint">click me</div>
+    </div>
+
+    <!-- STAGE 2: BUKET BUNGA -->
+    <div class="bouquet-stage" id="bouquetStage">
+        <div class="bouquet-box">
+            <span class="bouquet-icon">💐</span>
+            <div class="mini-letter" onclick="readLetter()">Buka Surat ✉️</div>
+        </div>
+        <div class="rose-hint" style="color: #666;">Ada surat terselip di dalam buket...</div>
+    </div>
+
+    <!-- STAGE 3: KOTAK SURAT -->
+    <div class="main-letter-card" id="mainLetterCard">
+        <div class="letter-text" id="typewriterText"></div>
+        <!-- MEMANGGIL FILE FOTO KAMU LANGSUNG DI GITHUB -->
+        <img class="attached-photo" id="photoKenangan" src="manipsceygimyung.jpg" alt="Memory Polaroid">
+    </div>
+
+    <script>
+        const isiSurat = `For kak gimyung,
+
+from the very first day of my highschool era, kakak yang udah bikin aku selalu semangat belajar. biar apa? biar bisa pamer lah sama kakak. hehe. biar bisa bantu kakak juga sekiranya kakak butuh. tapi ternyata engga ya, kak? sebelum kita interaksi lebih jauh, ternyata kakak udah lulus duluan. 
+
+don't get me wrong, aku seneng kak. tapi sedih juga. karena itu artinya aku gabisa liat kakak lagi disekolah, aku gabisa curi curi pandang lagi ke kakak. aku gabisa pura pura pusing pas upacara lagi. hehe, upsi? tapi masa masa sma emang seru ya kalau punya seseorang yang aku kagumin. ausfhjahfu udah ah ngelindur. intinya aylafyu kak, sampai bertemu di titik terbaik kita. byee!`;
+
+        let petalInterval;
+
+        function openBouquet() {
+            const roseStage = document.getElementById('roseStage');
+            const bouquetStage = document.getElementById('bouquetStage');
+
+            roseStage.style.opacity = '0';
+            setTimeout(() => {
+                roseStage.style.display = 'none';
+                document.body.style.backgroundColor = '#fff5f5';
+                bouquetStage.style.display = 'block';
+                startPetals();
+                setTimeout(() => { bouquetStage.style.opacity = '1'; }, 50);
+            }, 600);
+        }
+
+        function readLetter() {
+            const bouquetStage = document.getElementById('bouquetStage');
+            const mainLetterCard = document.getElementById('mainLetterCard');
+            const musicPlayer = document.getElementById('music-player');
+
+            // Memutar musik saat surat diklik
+            musicPlayer.src = "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/313337922&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false";
+
+            bouquetStage.style.opacity = '0';
+            setTimeout(() => {
+                bouquetStage.style.display = 'none';
+                mainLetterCard.style.display = 'block';
+                setTimeout(() => {
+                    mainLetterCard.classList.add('active');
+                    mulaiKetik(isiSurat, 'typewriterText');
+                }, 50);
+            }, 600);
+        }
+
+        function mulaiKetik(text, elementId) {
+            let i = 0;
+            const speed = 45;
+            const targetElement = document.getElementById(elementId);
+
+            function type() {
+                if (i < text.length) {
+                    targetElement.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    // Munculkan foto setelah ketikan selesai
+                    document.getElementById('photoKenangan').classList.add('show');
+                }
+            }
+            type();
+        }
+
+        function startPetals() {
+            const petalEmojis = ['🌸', '💮', '🌹', '🍂'];
+            petalInterval = setInterval(() => {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.innerText = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.animationDuration = Math.random() * 3 + 3 + 's';
+                petal.style.opacity = Math.random();
+                document.body.appendChild(petal);
+                setTimeout(() => { petal.remove(); }, 6000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
